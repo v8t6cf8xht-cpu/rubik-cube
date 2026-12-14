@@ -4,53 +4,35 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3D 魔術方塊挑戰</title>
-
-<script type="module">
-import "https://cdn.cubing.net/v0/js/cubing/twisty";
-import { randomScrambleForEvent } from
-"https://cdn.cubing.net/v0/js/cubing/scramble";
-
-window.cubeReady = true;
-window.makeScramble = async () => {
-  return (await randomScrambleForEvent("333")).toString();
-};
-window.dispatchEvent(new Event("cube-ready"));
-</script>
+<title>魔術方塊 3D 挑戰</title>
 
 <style>
 * { box-sizing:border-box; }
 
 body {
   margin:0;
-  padding:16px;
+  padding:15px;
   background:#101827;
   color:white;
   font-family:Arial,"Noto Sans TC",sans-serif;
   text-align:center;
 }
 
-.container {
-  max-width:600px;
-  margin:auto;
-}
+.container { max-width:600px; margin:auto; }
 
-h1 {
-  font-size:26px;
-  margin:12px 0 5px;
-}
+h1 { margin:12px 0 5px; font-size:27px; }
 
-.sub {
-  color:#9caec5;
-  font-size:14px;
-  margin-bottom:15px;
-}
+.sub { color:#aabbd0; font-size:14px; margin:10px; }
 
 .cube-area {
-  background:#1d2a3c;
+  background:#26364a;
   border-radius:18px;
   padding:10px;
-  margin:12px 0;
+  margin:15px 0;
+  min-height:340px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
 }
 
 twisty-player {
@@ -63,113 +45,90 @@ twisty-player {
 .stats {
   display:flex;
   gap:10px;
-  margin:12px 0;
 }
 
 .stat {
   flex:1;
-  background:#1d2a3c;
+  padding:13px;
+  background:#26364a;
   border-radius:12px;
-  padding:12px 5px;
 }
 
 .stat strong {
   display:block;
-  font-size:24px;
-  color:#60d6ff;
+  font-size:26px;
+  color:#61d5ff;
   margin-top:5px;
 }
 
 .scramble {
-  background:#1d2a3c;
+  background:#26364a;
   border-radius:12px;
-  padding:14px;
+  padding:15px;
+  margin:14px 0;
   text-align:left;
-  line-height:1.8;
-  margin:12px 0;
-  word-break:break-word;
+  line-height:1.9;
+  overflow-wrap:anywhere;
 }
 
 .scramble-title {
-  color:#60d6ff;
+  color:#61d5ff;
   font-weight:bold;
+}
+
+.buttons {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin:15px 0;
 }
 
 button {
   border:0;
   border-radius:10px;
-  padding:13px 10px;
-  font-size:15px;
+  padding:14px 5px;
+  font-size:16px;
   font-weight:bold;
   cursor:pointer;
   touch-action:manipulation;
 }
 
-button:disabled {
-  opacity:.45;
-}
+button:disabled { opacity:.5; }
 
-.main-buttons {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:10px;
-  margin:14px 0;
-}
-
-.shuffle {
-  background:#16a36b;
-  color:white;
-}
-
-.reset {
-  background:#e6a23c;
-  color:#171717;
-}
-
-.finish {
-  background:#4389ed;
-  color:white;
-}
-
-.undo {
-  background:#59677b;
-  color:white;
-}
+.green { background:#16a36b; color:white; }
+.orange { background:#e6a23c; color:black; }
+.blue { background:#4389ed; color:white; }
+.gray { background:#52647b; color:white; }
 
 .move-title {
-  margin:20px 0 10px;
-  color:#60d6ff;
+  color:#61d5ff;
+  margin:20px 0 12px;
   font-weight:bold;
 }
 
-.move-buttons {
+.moves {
   display:grid;
   grid-template-columns:repeat(6,1fr);
   gap:7px;
 }
 
-.move-buttons button {
-  background:#33445c;
+.moves button {
+  background:#334a64;
   color:white;
   padding:13px 2px;
-  font-size:16px;
-}
-
-.move-buttons button:active {
-  background:#1689c9;
-}
-
-.note {
-  color:#9caec5;
-  font-size:12px;
-  line-height:1.8;
-  margin:20px 0;
 }
 
 #message {
-  color:#ffcf70;
-  min-height:24px;
-  font-size:14px;
+  color:#ffd078;
+  min-height:25px;
+  margin:10px;
+}
+
+.note {
+  color:#9eafc5;
+  font-size:12px;
+  line-height:1.8;
+  margin-top:20px;
 }
 </style>
 </head>
@@ -177,8 +136,8 @@ button:disabled {
 <body>
 <div class="container">
 
-<h1>🧩 3D 魔術方塊挑戰</h1>
-<div class="sub">RUBIK'S CUBE · 3 × 3 × 3</div>
+<h1>🧩 魔術方塊 3D 挑戰</h1>
+<div class="sub">3 × 3 × 3 RUBIK'S CUBE</div>
 
 <div class="cube-area">
   <twisty-player
@@ -187,7 +146,10 @@ button:disabled {
     background="none"
     control-panel="none"
     hint-facelets="none"
-    style="width:100%;height:340px">
+    experimental-stickering="full"
+    camera-latitude="25"
+    camera-longitude="25"
+    style="width:100%;height:340px;">
   </twisty-player>
 </div>
 
@@ -198,206 +160,206 @@ button:disabled {
   </div>
   <div class="stat">
     計時
-    <strong id="timer">00:00</strong>
+    <strong id="timer">00:00.0</strong>
   </div>
 </div>
 
 <div class="scramble">
-  <div class="scramble-title">🎲 隨機打亂公式</div>
-  <div id="scrambleText">準備中...</div>
+  <div class="scramble-title">🎲 本次隨機打亂公式</div>
+  <div id="scrambleText">等待載入...</div>
 </div>
 
-<div class="main-buttons">
-  <button class="shuffle" id="shuffleBtn">🎲 隨機打亂</button>
-  <button class="reset" id="resetBtn">↻ 重新開始</button>
-  <button class="undo" id="undoBtn">↶ 復原一步</button>
-  <button class="finish" id="finishBtn">✓ 完成計時</button>
+<div class="buttons">
+  <button class="green" id="shuffle">🎲 隨機打亂</button>
+  <button class="orange" id="reset">↻ 重新打亂</button>
+  <button class="gray" id="undo">↶ 復原一步</button>
+  <button class="blue" id="finish">✓ 完成計時</button>
 </div>
 
-<div id="message">載入魔術方塊中...</div>
+<div id="message">正在載入 3D 魔術方塊...</div>
 
-<div class="move-title">手動轉動魔術方塊</div>
-<div class="sub">選擇要轉動的面及方向</div>
+<div class="move-title">手動轉動操作</div>
+<div class="sub">點擊按鈕轉動指定面</div>
 
-<div class="move-buttons" id="moveButtons">
-  <button data-move="U">U</button>
-  <button data-move="U'">U'</button>
-  <button data-move="D">D</button>
-  <button data-move="D'">D'</button>
-  <button data-move="U2">U2</button>
-  <button data-move="D2">D2</button>
+<div class="moves" id="moves">
+  <button data-m="U">U</button>
+  <button data-m="U'">U'</button>
+  <button data-m="D">D</button>
+  <button data-m="D'">D'</button>
+  <button data-m="U2">U2</button>
+  <button data-m="D2">D2</button>
 
-  <button data-move="R">R</button>
-  <button data-move="R'">R'</button>
-  <button data-move="L">L</button>
-  <button data-move="L'">L'</button>
-  <button data-move="R2">R2</button>
-  <button data-move="L2">L2</button>
+  <button data-m="R">R</button>
+  <button data-m="R'">R'</button>
+  <button data-m="L">L</button>
+  <button data-m="L'">L'</button>
+  <button data-m="R2">R2</button>
+  <button data-m="L2">L2</button>
 
-  <button data-move="F">F</button>
-  <button data-move="F'">F'</button>
-  <button data-move="B">B</button>
-  <button data-move="B'">B'</button>
-  <button data-move="F2">F2</button>
-  <button data-move="B2">B2</button>
+  <button data-m="F">F</button>
+  <button data-m="F'">F'</button>
+  <button data-m="B">B</button>
+  <button data-m="B'">B'</button>
+  <button data-m="F2">F2</button>
+  <button data-m="B2">B2</button>
 </div>
 
 <div class="note">
-  U：上面　D：下面<br>
-  R：右面　L：左面<br>
-  F：前面　B：後面<br>
-  '：逆時針　2：旋轉180度<br>
-  可以拖曳 3D 方塊，從不同角度觀看。
+U 上面　D 下面<br>
+R 右面　L 左面<br>
+F 前面　B 後面<br>
+' 逆時針　2 旋轉180度<br>
+可拖曳方塊調整觀看角度。
 </div>
 
 </div>
 
-<script>
+<script type="module">
+import "https://cdn.cubing.net/v0/js/cubing/twisty";
+import { randomScrambleForEvent } from
+"https://cdn.cubing.net/v0/js/cubing/scramble";
+
 const cube = document.getElementById("cube");
-const stepsEl = document.getElementById("steps");
-const timerEl = document.getElementById("timer");
-const scrambleText = document.getElementById("scrambleText");
-const message = document.getElementById("message");
+
+const $ = id => document.getElementById(id);
 
 let scramble = "";
-let moves = [];
-let steps = 0;
+let history = [];
 let seconds = 0;
 let timer = null;
-let started = false;
-let ready = false;
+let running = false;
+let busy = false;
 
-function updateCube() {
-  cube.alg = moves.join(" ");
-  steps = moves.length;
-  stepsEl.textContent = steps;
+await customElements.whenDefined("twisty-player");
+
+function update() {
+  $("steps").textContent = history.length;
+  cube.alg = history.join(" ");
+}
+
+function showTime() {
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  const d = Math.floor((seconds % 1) * 10);
+
+  $("timer").textContent =
+    String(m).padStart(2,"0") + ":" +
+    String(s).padStart(2,"0") + "." + d;
 }
 
 function startTimer() {
-  if (started) return;
-  started = true;
+  if (running) return;
+
+  running = true;
+  const start = Date.now() - seconds * 1000;
 
   timer = setInterval(() => {
-    seconds++;
-    updateTimer();
-  }, 1000);
+    seconds = (Date.now() - start) / 1000;
+    showTime();
+  }, 100);
 }
 
 function stopTimer() {
   clearInterval(timer);
   timer = null;
+  running = false;
 }
 
-function updateTimer() {
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  timerEl.textContent =
-    String(m).padStart(2,"0") + ":" +
-    String(s).padStart(2,"0");
-}
-
-function resetTimer() {
+function clearTimer() {
   stopTimer();
-  started = false;
   seconds = 0;
-  updateTimer();
+  showTime();
 }
 
 function setSetup(alg) {
-  cube.setAttribute("experimental-setup-alg", alg);
+  cube.experimentalSetupAlg = alg;
   cube.alg = "";
 }
 
-function inverse(move) {
-  if (move.endsWith("2")) return move;
-  if (move.endsWith("'")) return move.slice(0,-1);
-  return move + "'";
+function move(m) {
+  if (busy) return;
+
+  startTimer();
+  history.push(m);
+  update();
+  $("message").textContent = "繼續挑戰！";
 }
 
-function enableButtons(value) {
-  document.querySelectorAll("button").forEach(b => {
-    b.disabled = !value;
-  });
-}
+async function shuffle() {
+  if (busy) return;
 
-async function newScramble() {
-  if (!ready) return;
+  busy = true;
+  document.querySelectorAll("button").forEach(b => b.disabled = true);
 
-  enableButtons(false);
-  message.textContent = "正在產生隨機打亂公式...";
+  $("message").textContent = "正在產生隨機打亂...";
 
   try {
-    scramble = await window.makeScramble();
-    moves = [];
-    resetTimer();
+    const result = await randomScrambleForEvent("333");
+    scramble = result.toString();
+
+    history = [];
+    clearTimer();
+
     setSetup(scramble);
 
-    scrambleText.textContent = scramble;
-    updateCube();
+    $("scrambleText").textContent = scramble;
+    update();
 
-    message.textContent = "打亂完成！開始挑戰吧！";
+    $("message").textContent = "打亂完成！開始還原吧！";
   } catch (e) {
-    message.textContent = "載入失敗，請確認網路連線後重試。";
+    console.error(e);
+    $("message").textContent =
+      "載入失敗，請重新整理網頁並確認網路。";
   } finally {
-    enableButtons(true);
+    busy = false;
+    document.querySelectorAll("button").forEach(b => b.disabled = false);
   }
 }
 
-function restoreScramble() {
-  if (!ready) return;
+function reset() {
+  if (busy || !scramble) return;
 
-  moves = [];
-  resetTimer();
+  history = [];
+  clearTimer();
   setSetup(scramble);
-  updateCube();
-  message.textContent = "已回到本次打亂的狀態。";
+  update();
+
+  $("message").textContent = "已重新打亂，可以重新挑戰。";
 }
 
-function turn(move) {
-  if (!ready) return;
+function undo() {
+  if (!history.length || busy) return;
 
-  startTimer();
-  moves.push(move);
-  updateCube();
-  message.textContent = "繼續還原，加油！";
+  const m = history.pop();
+  update();
+
+  $("message").textContent = "已復原：" + m;
 }
 
-document.getElementById("shuffleBtn")
-  .addEventListener("click", newScramble);
+$("shuffle").addEventListener("click", shuffle);
+$("reset").addEventListener("click", reset);
+$("undo").addEventListener("click", undo);
 
-document.getElementById("resetBtn")
-  .addEventListener("click", restoreScramble);
+$("finish").addEventListener("click", () => {
+  if (!scramble || busy) return;
 
-document.getElementById("undoBtn")
-  .addEventListener("click", () => {
-    if (!moves.length) return;
+  stopTimer();
+  $("message").textContent =
+    "計時停止！總步數：" + history.length +
+    "，時間：" + $("timer").textContent;
+});
 
-    moves.pop();
-    updateCube();
-    message.textContent = "已復原最後一步。";
-  });
+$("moves").addEventListener("click", e => {
+  const btn = e.target.closest("[data-m]");
+  if (btn) move(btn.dataset.m);
+});
 
-document.getElementById("finishBtn")
-  .addEventListener("click", () => {
-    stopTimer();
-    message.textContent = "計時已停止！本次步數：" + steps;
-  });
-
-document.getElementById("moveButtons")
-  .addEventListener("click", e => {
-    const btn = e.target.closest("button[data-move]");
-    if (btn) turn(btn.dataset.move);
-  });
-
-function init() {
-  if (!window.makeScramble) return;
-  ready = true;
-  newScramble();
+try {
+  await shuffle();
+} catch(e) {
+  console.error(e);
+  $("message").textContent = "初始化失敗，請檢查網路連線。";
 }
-
-window.addEventListener("cube-ready", init);
-
-if (window.cubeReady) init();
 </script>
 </body>
 </html>
