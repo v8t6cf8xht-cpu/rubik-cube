@@ -3,72 +3,77 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3D 魔術方塊</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D 魔術方塊挑戰</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#111827;color:white;
- font-family:Arial,"Microsoft JhengHei",sans-serif;
- text-align:center;padding:15px
+ margin:0;padding:15px;background:#111827;color:white;
+ font-family:Arial,"Microsoft JhengHei",sans-serif;text-align:center
 }
 main{max-width:550px;margin:auto}
-h1{font-size:26px}
-.panel{
- background:#243247;border-radius:15px;
- padding:15px;margin:12px 0
-}
+h1{font-size:26px;margin:12px 0 5px}
+small{color:#aabbd0;line-height:1.8}
+.panel{background:#243247;border-radius:15px;padding:15px;margin:12px 0}
 .scene{
- width:280px;height:280px;margin:15px auto;
- perspective:850px;display:flex;
+ width:100%;height:310px;display:flex;
  justify-content:center;align-items:center;
- touch-action:none;cursor:grab
+ perspective:850px;touch-action:none;cursor:grab;
+ overflow:hidden;
 }
-.cube{
- width:150px;height:150px;position:relative;
+.world{
+ width:0;height:0;position:relative;
  transform-style:preserve-3d;
- transform:rotateX(-25deg) rotateY(35deg);
 }
-.face{
- position:absolute;width:150px;height:150px;
- display:grid;grid-template-columns:repeat(3,1fr);
- grid-template-rows:repeat(3,1fr);
- gap:4px;padding:4px;
- background:#080808;border:2px solid #080808;
- border-radius:5px;backface-visibility:visible;
+.layer{
+ position:absolute;width:0;height:0;
+ transform-style:preserve-3d;
+ transition:transform .32s ease;
 }
-.sticker{border-radius:4px;background:#fff}
-.front{transform:translateZ(75px)}
-.back{transform:rotateY(180deg) translateZ(75px)}
-.right{transform:rotateY(90deg) translateZ(75px)}
-.left{transform:rotateY(-90deg) translateZ(75px)}
-.top{transform:rotateX(90deg) translateZ(75px)}
-.bottom{transform:rotateX(-90deg) translateZ(75px)}
+.cubie{
+ position:absolute;width:42px;height:42px;
+ left:-21px;top:-21px;
+ transform-style:preserve-3d;
+}
+.side{
+ position:absolute;width:42px;height:42px;
+ background:#080808;border:1px solid #000;
+ backface-visibility:hidden;
+ display:flex;align-items:center;justify-content:center;
+}
+.sticker{
+ width:36px;height:36px;border-radius:4px;
+ border:1px solid #222;
+}
+.front{transform:translateZ(21px)}
+.back{transform:rotateY(180deg) translateZ(21px)}
+.right{transform:rotateY(90deg) translateZ(21px)}
+.left{transform:rotateY(-90deg) translateZ(21px)}
+.top{transform:rotateX(90deg) translateZ(21px)}
+.bottom{transform:rotateX(-90deg) translateZ(21px)}
 
 .stats{display:flex;gap:10px}
 .stat{flex:1;background:#34465e;padding:12px;border-radius:10px}
 .stat strong{display:block;color:#5ee1ff;font-size:25px;margin-top:5px}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 button{
  border:0;border-radius:9px;padding:13px 8px;
- font-size:15px;font-weight:bold;cursor:pointer
+ font-size:15px;font-weight:bold;cursor:pointer;
+ touch-action:manipulation
 }
-.buttons{
- display:grid;grid-template-columns:1fr 1fr;
- gap:10px;margin:12px 0
-}
+button:disabled{opacity:.45}
 .shuffle{background:#13a66c;color:white}
 .reset{background:#e5a33b;color:black}
 .undo{background:#596b83;color:white}
 .finish{background:#3988ed;color:white}
-.moves{
- display:grid;grid-template-columns:repeat(6,1fr);gap:6px
-}
-.moves button{background:#3a506c;color:white;padding:12px 2px}
-#formula{line-height:1.9;overflow-wrap:anywhere;color:#fff}
+.move-title{color:#5ee1ff;margin:20px 0 10px;font-weight:bold}
+.moves{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.moves button{background:#3a506c;color:white;padding:13px 2px}
+#formula{line-height:1.9;overflow-wrap:anywhere}
 #msg{color:#ffd16d;min-height:25px;margin:10px}
-small{color:#aabbd0;line-height:1.8}
 </style>
 </head>
+
 <body>
 <main>
 <h1>🧩 3D 魔術方塊</h1>
@@ -76,197 +81,491 @@ small{color:#aabbd0;line-height:1.8}
 
 <div class="panel">
  <div class="scene" id="scene">
-  <div class="cube" id="cube">
-   <div class="face front" data-face="front"></div>
-   <div class="face back" data-face="back"></div>
-   <div class="face right" data-face="right"></div>
-   <div class="face left" data-face="left"></div>
-   <div class="face top" data-face="top"></div>
-   <div class="face bottom" data-face="bottom"></div>
-  </div>
+  <div class="world" id="world"></div>
  </div>
- <small>按住方塊拖曳，可旋轉觀看角度</small>
+ <small>滑鼠或手指拖曳，可旋轉整顆魔術方塊</small>
 </div>
 
-<div class="stats">
+<!-- 手動操作移到方塊正下方 -->
+<div class="move-title">手動轉動魔術方塊</div>
+<small>點擊下方按鈕，實際轉動對應的方塊層</small>
+<div class="moves" id="moves"></div>
+
+<div class="stats" style="margin-top:15px">
  <div class="stat">步數<strong id="steps">0</strong></div>
- <div class="stat">時間<strong id="timer">00:00</strong></div>
+ <div class="stat">計時<strong id="timer">00:00</strong></div>
 </div>
 
 <div class="panel" style="text-align:left">
  <b style="color:#5ee1ff">🎲 隨機打亂公式</b>
- <div id="formula">尚未開始</div>
+ <div id="formula">準備中...</div>
 </div>
 
 <div class="buttons">
- <button class="shuffle" onclick="shuffle()">🎲 隨機打亂</button>
- <button class="reset" onclick="reset()">↻ 重新開始</button>
- <button class="undo" onclick="undo()">↶ 復原一步</button>
- <button class="finish" onclick="finish()">✓ 完成計時</button>
+ <button class="shuffle" id="shuffle">🎲 隨機打亂</button>
+ <button class="reset" id="reset">↻ 重新開始</button>
+ <button class="undo" id="undo">↶ 復原一步</button>
+ <button class="finish" id="finish">✓ 完成計時</button>
 </div>
 
 <div id="msg">準備開始挑戰！</div>
 
-<h3>手動轉動操作</h3>
-<small>U上、D下、R右、L左、F前、B後</small>
-<div class="moves" id="moves"></div>
 </main>
 
 <script>
+const SIZE=42;
+const GAP=44;
+
 const colors={
- front:"#00a651",
- back:"#0055cc",
- right:"#e53935",
- left:"#ff8c00",
- top:"#ffffff",
- bottom:"#f5df00"
+ U:"#ffffff",
+ D:"#f5df00",
+ R:"#e53935",
+ L:"#ff8c00",
+ F:"#00b85a",
+ B:"#075bd5"
 };
 
-const cube=document.getElementById("cube");
-const faces=[...document.querySelectorAll(".face")];
-let angleX=-25,angleY=35;
-let steps=0,seconds=0,timer=null;
-let formula=[],history=[];
-let scrambleMoves=[];
-let dragging=false,lastX=0,lastY=0;
+// 魔術方塊資料
+let pieces=[];
+let cameraX=-25,cameraY=35;
+let scramble=[];
+let history=[];
+let steps=0;
+let seconds=0;
+let timer=null;
+let busy=false;
+let started=false;
 
-function draw(){
- faces.forEach(face=>{
-  face.innerHTML="";
-  for(let i=0;i<9;i++){
-   let s=document.createElement("div");
-   s.className="sticker";
-   s.style.background=colors[face.dataset.face];
-   face.appendChild(s);
-  }
- });
-}
-draw();
-
-function view(){
- cube.style.transform=`rotateX(${angleX}deg) rotateY(${angleY}deg)`;
-}
-
+const world=document.getElementById("world");
 const scene=document.getElementById("scene");
 
+// 單位矩陣
+function identity(){
+ return [1,0,0,0,1,0,0,0,1];
+}
+
+// 矩陣相乘
+function multiply(a,b){
+ let c=Array(9).fill(0);
+ for(let r=0;r<3;r++)
+  for(let col=0;col<3;col++)
+   for(let k=0;k<3;k++)
+    c[r*3+col]+=a[r*3+k]*b[k*3+col];
+ return c;
+}
+
+// 旋轉矩陣
+function rotation(axis,angle){
+ let a=angle*Math.PI/180;
+ let c=Math.round(Math.cos(a));
+ let s=Math.round(Math.sin(a));
+
+ if(axis==="x")
+  return [1,0,0,0,c,-s,0,s,c];
+ if(axis==="y")
+  return [c,0,s,0,1,0,-s,0,c];
+ return [c,-s,0,s,c,0,0,0,1];
+}
+
+// 矩陣套用座標
+function vector(m,v){
+ return [
+  m[0]*v[0]+m[1]*v[1]+m[2]*v[2],
+  m[3]*v[0]+m[4]*v[1]+m[5]*v[2],
+  m[6]*v[0]+m[7]*v[1]+m[8]*v[2]
+ ];
+}
+
+// CSS 3D 矩陣
+function cssMatrix(m){
+ return `matrix3d(
+ ${m[0]},${m[3]},${m[6]},0,
+ ${m[1]},${m[4]},${m[7]},0,
+ ${m[2]},${m[5]},${m[8]},0,
+ 0,0,0,1)`;
+}
+
+function createPieces(){
+ pieces=[];
+ for(let x=-1;x<=1;x++){
+  for(let y=-1;y<=1;y++){
+   for(let z=-1;z<=1;z++){
+    let stickers={};
+    if(y===1)stickers.U=colors.U;
+    if(y===-1)stickers.D=colors.D;
+    if(x===1)stickers.R=colors.R;
+    if(x===-1)stickers.L=colors.L;
+    if(z===1)stickers.F=colors.F;
+    if(z===-1)stickers.B=colors.B;
+
+    pieces.push({
+     pos:[x,y,z],
+     ori:identity(),
+     stickers
+    });
+   }
+  }
+ }
+}
+
+const sideInfo=[
+ ["front","F",[0,0,1]],
+ ["back","B",[0,0,-1]],
+ ["right","R",[1,0,0]],
+ ["left","L",[-1,0,0]],
+ ["top","U",[0,1,0]],
+ ["bottom","D",[0,-1,0]]
+];
+
+function render(){
+ world.innerHTML="";
+
+ pieces.forEach(p=>{
+  const cubie=document.createElement("div");
+  cubie.className="cubie";
+
+  cubie.style.transform=
+   `translate3d(${p.pos[0]*GAP}px,${-p.pos[1]*GAP}px,${p.pos[2]*GAP}px) `+
+   cssMatrix(p.ori);
+
+  sideInfo.forEach(([name,key,normal])=>{
+   const side=document.createElement("div");
+   side.className="side "+name;
+
+   // 將原始貼紙方向轉換成目前方向
+   let color=null;
+
+   for(const [k,v] of Object.entries(p.stickers)){
+    const original={
+     U:[0,1,0],D:[0,-1,0],
+     R:[1,0,0],L:[-1,0,0],
+     F:[0,0,1],B:[0,0,-1]
+    }[k];
+
+    const n=vector(p.ori,original);
+
+    if(n.every((v,i)=>v===normal[i])){
+     color=v;
+     break;
+    }
+   }
+
+   if(color){
+    const sticker=document.createElement("div");
+    sticker.className="sticker";
+    sticker.style.background=color;
+    side.appendChild(sticker);
+   }
+
+   cubie.appendChild(side);
+  });
+
+  world.appendChild(cubie);
+ });
+}
+
+function camera(){
+ world.style.transform=
+  `rotateX(${cameraX}deg) rotateY(${cameraY}deg)`;
+}
+camera();
+
+// 滑鼠 / 觸控旋轉視角
+let dragging=false,lastX=0,lastY=0;
+
 scene.addEventListener("pointerdown",e=>{
- dragging=true;lastX=e.clientX;lastY=e.clientY;
+ if(busy)return;
+ dragging=true;
+ lastX=e.clientX;
+ lastY=e.clientY;
  scene.setPointerCapture(e.pointerId);
 });
+
 scene.addEventListener("pointermove",e=>{
  if(!dragging)return;
- angleY+=(e.clientX-lastX)*0.8;
- angleX-=(e.clientY-lastY)*0.8;
- lastX=e.clientX;lastY=e.clientY;
- view();
+ cameraY+=(e.clientX-lastX)*.7;
+ cameraX-=(e.clientY-lastY)*.7;
+ lastX=e.clientX;
+ lastY=e.clientY;
+ camera();
 });
+
 scene.addEventListener("pointerup",()=>dragging=false);
 scene.addEventListener("pointercancel",()=>dragging=false);
 
+// 轉動設定
+function moveInfo(move){
+ const face=move[0];
+ const axis={
+  R:"x",L:"x",U:"y",D:"y",F:"z",B:"z"
+ }[face];
+
+ const layer={
+  R:1,L:-1,U:1,D:-1,F:1,B:-1
+ }[face];
+
+ let angle={
+  R:-90,L:90,U:-90,D:90,F:-90,B:90
+ }[face];
+
+ if(move.includes("'"))angle=-angle;
+ if(move.includes("2"))angle=180;
+
+ return {axis,layer,angle};
+}
+
+// 套用真正的方塊旋轉
+function applyMove(move){
+ const {axis,layer,angle}=moveInfo(move);
+ const m=rotation(axis,angle);
+
+ pieces.forEach(p=>{
+  const index={x:0,y:1,z:2}[axis];
+
+  if(p.pos[index]===layer){
+   p.pos=vector(m,p.pos);
+   p.ori=multiply(m,p.ori);
+  }
+ });
+}
+
+// 動畫轉動一層
+function animateMove(move){
+ return new Promise(resolve=>{
+  const {axis,layer,angle}=moveInfo(move);
+  const group=document.createElement("div");
+  group.className="layer";
+
+  const selected=pieces.filter(p=>{
+   return p.pos[{x:0,y:1,z:2}[axis]]===layer;
+  });
+
+  const unselected=pieces.filter(p=>!selected.includes(p));
+
+  // 先建立未轉動的方塊
+  world.innerHTML="";
+
+  const oldCamera=world.style.transform;
+  world.style.transform="none";
+
+  function addCubie(p,parent){
+   const cubie=document.createElement("div");
+   cubie.className="cubie";
+   cubie.style.transform=
+    `translate3d(${p.pos[0]*GAP}px,${-p.pos[1]*GAP}px,${p.pos[2]*GAP}px) `+
+    cssMatrix(p.ori);
+
+   sideInfo.forEach(([name,key,normal])=>{
+    const side=document.createElement("div");
+    side.className="side "+name;
+
+    for(const [k,v] of Object.entries(p.stickers)){
+     const original={
+      U:[0,1,0],D:[0,-1,0],
+      R:[1,0,0],L:[-1,0,0],
+      F:[0,0,1],B:[0,0,-1]
+     }[k];
+
+     const n=vector(p.ori,original);
+
+     if(n.every((v,i)=>v===normal[i])){
+      const sticker=document.createElement("div");
+      sticker.className="sticker";
+      sticker.style.background=v;
+      side.appendChild(sticker);
+     }
+    }
+
+    cubie.appendChild(side);
+   });
+
+   parent.appendChild(cubie);
+  }
+
+  unselected.forEach(p=>addCubie(p,world));
+  selected.forEach(p=>addCubie(p,group));
+
+  world.appendChild(group);
+
+  group.style.transform="none";
+  group.offsetHeight;
+
+  const deg=angle;
+  group.style.transform=`rotate${axis.toUpperCase()}(${deg}deg)`;
+
+  group.addEventListener("transitionend",()=>{
+   applyMove(move);
+   world.style.transform=oldCamera;
+   render();
+   resolve();
+  },{once:true});
+
+  // 防止瀏覽器未觸發動畫事件
+  setTimeout(()=>{
+   if(world.contains(group)){
+    applyMove(move);
+    world.style.transform=oldCamera;
+    render();
+    resolve();
+   }
+  },450);
+ });
+}
+
+// 計時
 function startTimer(){
- if(timer)return;
+ if(started)return;
+ started=true;
+ const start=Date.now()-seconds*1000;
  timer=setInterval(()=>{
-  seconds++;
+  seconds=Math.floor((Date.now()-start)/1000);
   showTime();
- },1000);
+ },250);
 }
-function showTime(){
- let m=Math.floor(seconds/60),s=seconds%60;
- document.getElementById("timer").textContent=
- String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
-}
+
 function stopTimer(){
- clearInterval(timer);timer=null;
+ clearInterval(timer);
+ timer=null;
+ started=false;
 }
+
+function showTime(){
+ document.getElementById("timer").textContent=
+  String(Math.floor(seconds/60)).padStart(2,"0")+":"+
+  String(seconds%60).padStart(2,"0");
+}
+
 function update(){
  document.getElementById("steps").textContent=steps;
 }
 
-const allMoves=["U","D","R","L","F","B"];
-const suffix=["","'","2"];
+// 隨機打亂
+const moveNames=["U","D","R","L","F","B"];
 
-function randomFormula(){
+function randomMoves(){
  let result=[];
- let previous="";
+ let last="";
  for(let i=0;i<20;i++){
-  let face;
+  let f;
   do{
-   face=allMoves[Math.floor(Math.random()*6)];
-  }while(face===previous);
-  previous=face;
-  result.push(face+suffix[Math.floor(Math.random()*3)]);
+   f=moveNames[Math.floor(Math.random()*6)];
+  }while(f===last);
+  last=f;
+  result.push(f+["","'","2"][Math.floor(Math.random()*3)]);
  }
  return result;
 }
 
-function shuffle(){
+async function shuffle(){
+ if(busy)return;
+ busy=true;
+ buttonsDisabled(true);
+
+ createPieces();
+ scramble=randomMoves();
+ history=[];
+ steps=0;
+ seconds=0;
  stopTimer();
- seconds=0;showTime();
- steps=0;history=[];
- formula=randomFormula();
- scrambleMoves=[...formula];
- document.getElementById("formula").textContent=formula.join(" ");
- document.getElementById("msg").textContent=
- "已產生20步隨機公式！";
+ showTime();
  update();
- draw();
+
+ for(const m of scramble)applyMove(m);
+
+ render();
+ document.getElementById("formula").textContent=scramble.join(" ");
+ document.getElementById("msg").textContent="已完成隨機打亂！";
+ busy=false;
+ buttonsDisabled(false);
 }
 
-function reset(){
- stopTimer();
- seconds=0;showTime();
- steps=0;history=[];
- formula=[...scrambleMoves];
- document.getElementById("msg").textContent="已重設挑戰。";
- update();
- draw();
-}
-
-function rotateFace(move){
+// 按鈕操作
+async function turn(move){
+ if(busy)return;
+ busy=true;
+ buttonsDisabled(true);
  startTimer();
+
+ await animateMove(move);
+
  history.push(move);
  steps++;
  update();
 
- const face=move[0];
- const selected={
-  U:"top",D:"bottom",R:"right",
-  L:"left",F:"front",B:"back"
- }[face];
-
- const el=document.querySelector(`[data-face="${selected}"]`);
- el.style.transition="transform .25s";
- el.style.transform="scale(.88)";
- setTimeout(()=>el.style.transform="",250);
-
- document.getElementById("msg").textContent=
- "已記錄轉動："+move;
+ document.getElementById("msg").textContent="已轉動 "+move;
+ busy=false;
+ buttonsDisabled(false);
 }
 
-function undo(){
- if(!history.length)return;
- history.pop();
+function inverse(move){
+ if(move.endsWith("2"))return move;
+ return move.endsWith("'")?move.slice(0,-1):move+"'";
+}
+
+async function undo(){
+ if(busy||!history.length)return;
+ const m=history.pop();
+ busy=true;
+ buttonsDisabled(true);
+ await animateMove(inverse(m));
  steps=Math.max(0,steps-1);
  update();
- document.getElementById("msg").textContent="已復原一步（步數記錄）。";
+ busy=false;
+ buttonsDisabled(false);
+ document.getElementById("msg").textContent="已復原 "+m;
+}
+
+async function reset(){
+ if(busy)return;
+ busy=true;
+ buttonsDisabled(true);
+
+ createPieces();
+ scramble.forEach(applyMove);
+ history=[];
+ steps=0;
+ seconds=0;
+ stopTimer();
+ showTime();
+ update();
+ render();
+
+ document.getElementById("msg").textContent="已恢復本次打亂狀態。";
+ busy=false;
+ buttonsDisabled(false);
 }
 
 function finish(){
+ if(busy)return;
  stopTimer();
  document.getElementById("msg").textContent=
- "計時完成！步數："+steps+"，時間："+document.getElementById("timer").textContent;
+  "計時停止！步數："+steps+"，時間："+document.getElementById("timer").textContent;
 }
 
+function buttonsDisabled(value){
+ document.querySelectorAll("button").forEach(b=>b.disabled=value);
+}
+
+// 建立轉動按鈕
 const moveArea=document.getElementById("moves");
-[...allMoves].forEach(m=>{
- ["","'","2"].forEach(s=>{
-  let b=document.createElement("button");
-  b.textContent=m+s;
-  b.onclick=()=>rotateFace(m+s);
-  moveArea.appendChild(b);
- });
+
+["U","U'","U2","D","D'","D2",
+ "R","R'","R2","L","L'","L2",
+ "F","F'","F2","B","B'","B2"].forEach(m=>{
+ const b=document.createElement("button");
+ b.textContent=m;
+ b.onclick=()=>turn(m);
+ moveArea.appendChild(b);
 });
 
+document.getElementById("shuffle").onclick=shuffle;
+document.getElementById("reset").onclick=reset;
+document.getElementById("undo").onclick=undo;
+document.getElementById("finish").onclick=finish;
+
+// 初始畫面
+createPieces();
+render();
 shuffle();
 </script>
 </body>
