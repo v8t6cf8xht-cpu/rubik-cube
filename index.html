@@ -10,9 +10,12 @@
 *{box-sizing:border-box}
 
 body{
- margin:0;padding:15px;background:#111827;color:white;
+ margin:0;
+ padding:15px;
+ background:#111827;
+ color:white;
  font-family:Arial,"Microsoft JhengHei",sans-serif;
- text-align:center
+ text-align:center;
 }
 
 main{max-width:550px;margin:auto}
@@ -22,83 +25,118 @@ h1{font-size:26px;margin:12px 0 5px}
 small{color:#aabbd0;line-height:1.8}
 
 .panel{
- background:#243247;border-radius:15px;
- padding:15px;margin:12px 0
+ background:#243247;
+ border-radius:15px;
+ padding:15px;
+ margin:12px 0;
 }
 
 .scene{
- width:100%;height:310px;
- display:flex;justify-content:center;align-items:center;
- perspective:850px;touch-action:none;
- cursor:grab;overflow:hidden
+ width:100%;
+ height:310px;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ perspective:850px;
+ touch-action:none;
+ cursor:grab;
+ overflow:hidden;
 }
 
 .scene:active{cursor:grabbing}
 
 .world{
- width:0;height:0;position:relative;
- transform-style:preserve-3d
+ width:0;
+ height:0;
+ position:relative;
+ transform-style:preserve-3d;
 }
 
 .layer{
- position:absolute;width:0;height:0;
+ position:absolute;
+ width:0;
+ height:0;
  transform-style:preserve-3d;
- transition:transform .32s ease;
- transform-origin:0 0 0
+ transform-origin:0 0 0;
+ transition:transform .35s ease;
 }
 
 .cubie{
- position:absolute;width:42px;height:42px;
- left:-21px;top:-21px;
- transform-style:preserve-3d
+ position:absolute;
+ width:42px;
+ height:42px;
+ left:-21px;
+ top:-21px;
+ transform-style:preserve-3d;
 }
 
+/* 六個完整立體面 */
 .side{
- position:absolute;width:42px;height:42px;
- background:transparent;
- border:1px solid #333;
+ position:absolute;
+ width:42px;
+ height:42px;
+ background:#111820;
+ border:1px solid #080d14;
+ display:flex;
+ align-items:center;
+ justify-content:center;
  backface-visibility:hidden;
- display:flex;align-items:center;justify-content:center
 }
 
-.sticker{
- width:38px;height:38px;
- border-radius:4px;
- border:1px solid rgba(0,0,0,.35);
- box-shadow:inset 0 0 2px rgba(255,255,255,.25)
-}
-
-.front{transform:translateZ(21px)}
+/* 六個面的方向 */
+.front{transform:rotateY(0deg) translateZ(21px)}
 .back{transform:rotateY(180deg) translateZ(21px)}
 .right{transform:rotateY(90deg) translateZ(21px)}
 .left{transform:rotateY(-90deg) translateZ(21px)}
 .top{transform:rotateX(90deg) translateZ(21px)}
 .bottom{transform:rotateX(-90deg) translateZ(21px)}
 
-.stats{display:flex;gap:10px}
+/* 彩色貼紙 */
+.sticker{
+ width:36px;
+ height:36px;
+ border-radius:4px;
+ border:1px solid rgba(0,0,0,.35);
+ box-shadow:inset 0 0 2px rgba(255,255,255,.3);
+}
+
+.stats{
+ display:flex;
+ gap:10px;
+}
 
 .stat{
- flex:1;background:#34465e;
- padding:12px;border-radius:10px
+ flex:1;
+ background:#34465e;
+ padding:12px;
+ border-radius:10px;
 }
 
 .stat strong{
- display:block;color:#5ee1ff;
- font-size:25px;margin-top:5px
+ display:block;
+ color:#5ee1ff;
+ font-size:25px;
+ margin-top:5px;
 }
 
 .buttons{
- display:grid;grid-template-columns:1fr 1fr;
- gap:10px;margin:12px 0
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+ margin:12px 0;
 }
 
 button{
- border:0;border-radius:9px;padding:13px 8px;
- font-size:15px;font-weight:bold;
- cursor:pointer;touch-action:manipulation
+ border:0;
+ border-radius:9px;
+ padding:13px 8px;
+ font-size:15px;
+ font-weight:bold;
+ cursor:pointer;
+ touch-action:manipulation;
 }
 
-button:disabled{opacity:.45;cursor:not-allowed}
+button:disabled{opacity:.45}
 
 .shuffle{background:#13a66c;color:white}
 .reset{background:#e5a33b;color:black}
@@ -106,20 +144,33 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .finish{background:#3988ed;color:white}
 
 .move-title{
- color:#5ee1ff;margin:20px 0 10px;font-weight:bold
+ color:#5ee1ff;
+ margin:20px 0 10px;
+ font-weight:bold;
 }
 
 .moves{
- display:grid;grid-template-columns:repeat(6,1fr);
- gap:7px
+ display:grid;
+ grid-template-columns:repeat(6,1fr);
+ gap:7px;
 }
 
 .moves button{
- background:#3a506c;color:white;padding:13px 2px
+ background:#3a506c;
+ color:white;
+ padding:13px 2px;
 }
 
-#formula{line-height:1.9;overflow-wrap:anywhere}
-#msg{color:#ffd16d;min-height:25px;margin:10px}
+#formula{
+ line-height:1.9;
+ overflow-wrap:anywhere;
+}
+
+#msg{
+ color:#ffd16d;
+ min-height:25px;
+ margin:10px;
+}
 
 @media(max-width:380px){
  .scene{height:280px}
@@ -130,38 +181,60 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </head>
 
 <body>
+
 <main>
 
 <h1>🧩 3D 魔術方塊</h1>
 <small>3 × 3 × 3 RUBIK'S CUBE</small>
 
 <div class="panel">
+
  <div class="scene" id="scene">
   <div class="world" id="world"></div>
  </div>
+
  <small>滑鼠或手指拖曳，可旋轉整顆魔術方塊</small>
+
 </div>
 
 <div class="move-title">手動轉動魔術方塊</div>
+
 <small>點擊下方按鈕，實際轉動對應的方塊層</small>
 
 <div class="moves" id="moves"></div>
 
 <div class="stats" style="margin-top:15px">
- <div class="stat">步數<strong id="steps">0</strong></div>
- <div class="stat">計時<strong id="timer">00:00</strong></div>
+
+ <div class="stat">
+  步數
+  <strong id="steps">0</strong>
+ </div>
+
+ <div class="stat">
+  計時
+  <strong id="timer">00:00</strong>
+ </div>
+
 </div>
 
 <div class="panel" style="text-align:left">
+
  <b style="color:#5ee1ff">🎲 隨機打亂公式</b>
+
  <div id="formula">準備中...</div>
+
 </div>
 
 <div class="buttons">
+
  <button class="shuffle" id="shuffle">🎲 隨機打亂</button>
+
  <button class="reset" id="reset">↻ 重新開始</button>
+
  <button class="undo" id="undo">↶ 復原一步</button>
+
  <button class="finish" id="finish">✓ 完成計時</button>
+
 </div>
 
 <div id="msg">準備開始挑戰！</div>
@@ -169,8 +242,13 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </main>
 
 <script>
-const SIZE=42;
+
+/* =====================================
+   1. 基本設定
+===================================== */
+
 const GAP=42;
+const SIZE=42;
 
 const colors={
  U:"#ffffff",
@@ -181,6 +259,7 @@ const colors={
  B:"#075bd5"
 };
 
+// 六面方向：使用數學座標
 const normals={
  U:[0,1,0],
  D:[0,-1,0],
@@ -189,106 +268,6 @@ const normals={
  F:[0,0,1],
  B:[0,0,-1]
 };
-
-let pieces=[];
-let cameraX=-25,cameraY=35;
-let scramble=[];
-let history=[];
-let steps=0;
-let seconds=0;
-let timer=null;
-let busy=false;
-let started=false;
-
-const world=document.getElementById("world");
-const scene=document.getElementById("scene");
-
-function identity(){
- return [1,0,0,0,1,0,0,0,1];
-}
-
-function multiply(a,b){
- let c=Array(9).fill(0);
-
- for(let r=0;r<3;r++){
-  for(let col=0;col<3;col++){
-   for(let k=0;k<3;k++){
-    c[r*3+col]+=a[r*3+k]*b[k*3+col];
-   }
-  }
- }
- return c;
-}
-
-function rotation(axis,angle){
- const a=angle*Math.PI/180;
- const c=Math.round(Math.cos(a));
- const s=Math.round(Math.sin(a));
-
- if(axis==="x")
-  return [1,0,0,0,c,-s,0,s,c];
-
- if(axis==="y")
-  return [c,0,s,0,1,0,-s,0,c];
-
- return [c,-s,0,s,c,0,0,0,1];
-}
-
-function vector(m,v){
- return [
-  m[0]*v[0]+m[1]*v[1]+m[2]*v[2],
-  m[3]*v[0]+m[4]*v[1]+m[5]*v[2],
-  m[6]*v[0]+m[7]*v[1]+m[8]*v[2]
- ];
-}
-
-// 將數學座標轉換成 CSS 3D 座標
-function cssMatrix(m){
-
- const sign=[1,-1,1];
- const n=Array(9);
-
- for(let r=0;r<3;r++){
-  for(let c=0;c<3;c++){
-   n[r*3+c]=m[r*3+c]*sign[r]*sign[c];
-  }
- }
-
- return `matrix3d(
- ${n[0]},${n[3]},${n[6]},0,
- ${n[1]},${n[4]},${n[7]},0,
- ${n[2]},${n[5]},${n[8]},0,
- 0,0,0,1)`;
-}
-
-// 建立 27 個小方塊
-function createPieces(){
-
- pieces=[];
-
- for(let x=-1;x<=1;x++){
-  for(let y=-1;y<=1;y++){
-   for(let z=-1;z<=1;z++){
-
-    let stickers={};
-
-    if(y===1)stickers.U=colors.U;
-    if(y===-1)stickers.D=colors.D;
-    if(x===1)stickers.R=colors.R;
-    if(x===-1)stickers.L=colors.L;
-    if(z===1)stickers.F=colors.F;
-    if(z===-1)stickers.B=colors.B;
-
-    pieces.push({
-     pos:[x,y,z],
-     ori:identity(),
-     stickers
-    });
-
-   }
-  }
- }
-}
 
 const sideInfo=[
  ["front",[0,0,1]],
@@ -299,13 +278,207 @@ const sideInfo=[
  ["bottom",[0,-1,0]]
 ];
 
+let pieces=[];
 
-// 建立單一小方塊
+let cameraX=-25;
+let cameraY=35;
+
+let scramble=[];
+let history=[];
+
+let steps=0;
+let seconds=0;
+let timer=null;
+
+let busy=false;
+let started=false;
+
+const world=document.getElementById("world");
+const scene=document.getElementById("scene");
+
+
+/* =====================================
+   2. 矩陣計算
+===================================== */
+
+function identity(){
+
+ return [
+  1,0,0,
+  0,1,0,
+  0,0,1
+ ];
+
+}
+
+function multiply(a,b){
+
+ let c=Array(9).fill(0);
+
+ for(let r=0;r<3;r++){
+
+  for(let col=0;col<3;col++){
+
+   for(let k=0;k<3;k++){
+
+    c[r*3+col]+=a[r*3+k]*b[k*3+col];
+
+   }
+
+  }
+
+ }
+
+ return c;
+
+}
+
+function rotation(axis,angle){
+
+ const a=angle*Math.PI/180;
+
+ const c=Math.round(Math.cos(a));
+ const s=Math.round(Math.sin(a));
+
+ if(axis==="x"){
+
+  return [
+   1,0,0,
+   0,c,-s,
+   0,s,c
+  ];
+
+ }
+
+ if(axis==="y"){
+
+  return [
+   c,0,s,
+   0,1,0,
+   -s,0,c
+  ];
+
+ }
+
+ return [
+  c,-s,0,
+  s,c,0,
+  0,0,1
+ ];
+
+}
+
+function vector(m,v){
+
+ return [
+
+  m[0]*v[0]+m[1]*v[1]+m[2]*v[2],
+
+  m[3]*v[0]+m[4]*v[1]+m[5]*v[2],
+
+  m[6]*v[0]+m[7]*v[1]+m[8]*v[2]
+
+ ];
+
+}
+
+// 整數化，避免旋轉後產生浮點誤差
+function cleanVector(v){
+
+ return v.map(n=>{
+
+  const rounded=Math.round(n);
+
+  return Math.abs(n-rounded)<0.00001
+   ?rounded:n;
+
+ });
+
+}
+
+// 數學座標轉 CSS 座標
+function cssMatrix(m){
+
+ const sign=[1,-1,1];
+
+ const n=Array(9).fill(0);
+
+ for(let r=0;r<3;r++){
+
+  for(let c=0;c<3;c++){
+
+   n[r*3+c]=m[r*3+c]*sign[r]*sign[c];
+
+  }
+
+ }
+
+ return `matrix3d(
+ ${n[0]},${n[3]},${n[6]},0,
+ ${n[1]},${n[4]},${n[7]},0,
+ ${n[2]},${n[5]},${n[8]},0,
+ 0,0,0,1
+ )`;
+
+}
+
+
+/* =====================================
+   3. 建立 27 個小方塊
+===================================== */
+
+function createPieces(){
+
+ pieces=[];
+
+ for(let x=-1;x<=1;x++){
+
+  for(let y=-1;y<=1;y++){
+
+   for(let z=-1;z<=1;z++){
+
+    const stickers={};
+
+    // 初始貼紙固定在原始小方塊上
+    if(y===1)stickers.U=colors.U;
+    if(y===-1)stickers.D=colors.D;
+
+    if(x===1)stickers.R=colors.R;
+    if(x===-1)stickers.L=colors.L;
+
+    if(z===1)stickers.F=colors.F;
+    if(z===-1)stickers.B=colors.B;
+
+    pieces.push({
+
+     pos:[x,y,z],
+
+     ori:identity(),
+
+     stickers:stickers
+
+    });
+
+   }
+
+  }
+
+ }
+
+}
+
+
+/* =====================================
+   4. 建立單一立體小方塊
+===================================== */
+
 function addCubie(p,parent){
 
  const cubie=document.createElement("div");
+
  cubie.className="cubie";
 
+ // 小方塊位置與方向分開處理
  cubie.style.transform=
   `translate3d(
    ${p.pos[0]*GAP}px,
@@ -313,71 +486,93 @@ function addCubie(p,parent){
    ${p.pos[2]*GAP}px
   ) ${cssMatrix(p.ori)}`;
 
+ // 建立六個完整的立體面
  sideInfo.forEach(([name,normal])=>{
 
   const side=document.createElement("div");
+
   side.className="side "+name;
 
-  // 預設隱藏所有沒有貼紙的內側面
-  side.style.visibility="hidden";
+  // 所有面都有黑色塑膠底座
+  side.style.background="#111820";
 
+  // 尋找目前方向應顯示的原始貼紙
   for(const [key,color] of Object.entries(p.stickers)){
 
-   const n=vector(p.ori,normals[key]);
+   const currentNormal=cleanVector(
+    vector(p.ori,normals[key])
+   );
 
-   if(n.every((v,i)=>v===normal[i])){
+   if(currentNormal.every((v,i)=>v===normal[i])){
 
     const sticker=document.createElement("div");
+
     sticker.className="sticker";
+
     sticker.style.background=color;
 
     side.appendChild(sticker);
 
-    // 只有真正有顏色的外側面才顯示
-    side.style.visibility="visible";
-
     break;
+
    }
+
   }
 
   cubie.appendChild(side);
+
  });
 
  parent.appendChild(cubie);
+
 }
 
 
-// 顯示整顆魔術方塊
+/* =====================================
+   5. 顯示整顆魔術方塊
+===================================== */
+
 function render(){
 
  world.innerHTML="";
 
  pieces.forEach(p=>{
+
   addCubie(p,world);
+
  });
+
+ camera();
+
 }
+
+
+/* =====================================
+   6. 視角控制
+===================================== */
 
 function camera(){
 
  world.style.transform=
   `rotateX(${cameraX}deg) rotateY(${cameraY}deg)`;
+
 }
 
-camera();
-
-// 滑鼠及觸控旋轉視角
 let dragging=false;
-let lastX=0,lastY=0;
+let lastX=0;
+let lastY=0;
 
 scene.addEventListener("pointerdown",e=>{
 
  if(busy)return;
 
  dragging=true;
+
  lastX=e.clientX;
  lastY=e.clientY;
 
  scene.setPointerCapture(e.pointerId);
+
 });
 
 scene.addEventListener("pointermove",e=>{
@@ -385,23 +580,33 @@ scene.addEventListener("pointermove",e=>{
  if(!dragging)return;
 
  cameraY+=(e.clientX-lastX)*0.7;
+
  cameraX-=(e.clientY-lastY)*0.7;
 
  lastX=e.clientX;
  lastY=e.clientY;
 
  camera();
+
 });
 
 scene.addEventListener("pointerup",()=>{
+
  dragging=false;
+
 });
 
 scene.addEventListener("pointercancel",()=>{
+
  dragging=false;
+
 });
 
-// 轉動設定
+
+/* =====================================
+   7. 轉動設定
+===================================== */
+
 function moveInfo(move){
 
  const face=move[0];
@@ -418,7 +623,6 @@ function moveInfo(move){
   F:1,B:-1
  }[face];
 
- // 使用標準魔術方塊轉動方向
  let angle={
   R:-90,
   L:90,
@@ -428,37 +632,76 @@ function moveInfo(move){
   B:90
  }[face];
 
- if(move.includes("'"))angle=-angle;
- if(move.includes("2"))angle=180;
+ if(move.includes("'")){
+
+  angle=-angle;
+
+ }
+
+ if(move.includes("2")){
+
+  angle=180;
+
+ }
 
  return {axis,layer,angle};
+
 }
 
-// 更新方塊實際位置及方向
+
+/* =====================================
+   8. 更新真正的方塊資料
+===================================== */
+
 function applyMove(move){
 
  const {axis,layer,angle}=moveInfo(move);
+
  const m=rotation(axis,angle);
- const index={x:0,y:1,z:2}[axis];
+
+ const index={
+  x:0,y:1,z:2
+ }[axis];
 
  pieces.forEach(p=>{
 
   if(p.pos[index]===layer){
 
-   p.pos=vector(m,p.pos);
+   p.pos=cleanVector(
+    vector(m,p.pos)
+   );
+
    p.ori=multiply(m,p.ori);
 
+   p.ori=p.ori.map(v=>{
+
+    const rounded=Math.round(v);
+
+    return Math.abs(v-rounded)<0.00001
+     ?rounded:v;
+
+   });
+
   }
+
  });
+
 }
 
-// 旋轉動畫
+
+/* =====================================
+   9. 單層旋轉動畫
+===================================== */
+
 function animateMove(move){
 
  return new Promise(resolve=>{
 
   const {axis,layer,angle}=moveInfo(move);
-  const index={x:0,y:1,z:2}[axis];
+
+  const index={
+   x:0,y:1,z:2
+  }[axis];
 
   const selected=pieces.filter(p=>
    p.pos[index]===layer
@@ -468,50 +711,69 @@ function animateMove(move){
    p.pos[index]!==layer
   );
 
+  // 清空畫面
   world.innerHTML="";
 
-  // 未旋轉的方塊
+  // 先畫出不動的方塊
   unselected.forEach(p=>{
+
    addCubie(p,world);
+
   });
 
-  // 要旋轉的方塊
+  // 建立旋轉群組
   const group=document.createElement("div");
+
   group.className="layer";
 
   selected.forEach(p=>{
+
    addCubie(p,group);
+
   });
 
   world.appendChild(group);
 
-  // 先讓瀏覽器完成初始畫面
   group.style.transform="none";
+
+  // 強制瀏覽器建立初始狀態
   group.offsetHeight;
 
-  // CSS 座標的 Y 軸與數學座標相反
-  const cssAngle=
-   axis==="y"?angle:-angle;
+  // CSS 的 Y 軸方向與數學座標不同
+  const cssAngle=axis==="y"
+   ?angle
+   :-angle;
 
   let finished=false;
+  let fallback=null;
 
   function complete(){
 
    if(finished)return;
+
    finished=true;
 
+   clearTimeout(fallback);
+
+   // 動畫完成後才更新真實資料
    applyMove(move);
+
+   // 重新繪製完整魔方
    render();
+
    resolve();
+
   }
 
   group.addEventListener("transitionend",e=>{
 
    if(e.target===group){
+
     complete();
+
    }
 
-  },{once:true});
+  });
 
   requestAnimationFrame(()=>{
 
@@ -520,13 +782,18 @@ function animateMove(move){
 
   });
 
-  // 動畫保險機制，避免事件遺失
-  setTimeout(complete,500);
+  // 防止動畫事件沒有觸發
+  fallback=setTimeout(complete,600);
 
  });
+
 }
 
-// 計時功能
+
+/* =====================================
+   10. 計時功能
+===================================== */
+
 function startTimer(){
 
  if(started)return;
@@ -538,36 +805,50 @@ function startTimer(){
  timer=setInterval(()=>{
 
   seconds=Math.floor((Date.now()-start)/1000);
+
   showTime();
 
  },250);
+
 }
 
 function stopTimer(){
 
  clearInterval(timer);
+
  timer=null;
+
  started=false;
+
 }
 
 function showTime(){
 
  document.getElementById("timer").textContent=
-  String(Math.floor(seconds/60)).padStart(2,"0")+":"+
-  String(seconds%60).padStart(2,"0");
+
+  String(Math.floor(seconds/60)).padStart(2,"0")
+  +":"
+  +String(seconds%60).padStart(2,"0");
+
 }
 
 function update(){
 
  document.getElementById("steps").textContent=steps;
+
 }
 
-// 隨機打亂
+
+/* =====================================
+   11. 隨機打亂
+===================================== */
+
 const moveNames=["U","D","R","L","F","B"];
 
 function randomMoves(){
 
- let result=[];
+ const result=[];
+
  let last="";
 
  for(let i=0;i<20;i++){
@@ -575,7 +856,11 @@ function randomMoves(){
   let f;
 
   do{
-   f=moveNames[Math.floor(Math.random()*6)];
+
+   f=moveNames[
+    Math.floor(Math.random()*moveNames.length)
+   ];
+
   }while(f===last);
 
   last=f;
@@ -583,25 +868,29 @@ function randomMoves(){
   result.push(
    f+["","'","2"][Math.floor(Math.random()*3)]
   );
+
  }
 
  return result;
+
 }
 
-// 按鈕鎖定
 function buttonsDisabled(value){
 
  document.querySelectorAll("button").forEach(b=>{
+
   b.disabled=value;
+
  });
+
 }
 
-// 隨機打亂
 async function shuffle(){
 
  if(busy)return;
 
  busy=true;
+
  buttonsDisabled(true);
 
  stopTimer();
@@ -609,14 +898,18 @@ async function shuffle(){
  createPieces();
 
  scramble=randomMoves();
+
  history=[];
+
  steps=0;
+
  seconds=0;
 
  showTime();
+
  update();
 
- // 直接計算打亂結果
+ // 直接套用打亂公式
  scramble.forEach(applyMove);
 
  render();
@@ -628,15 +921,22 @@ async function shuffle(){
   "已完成隨機打亂！開始挑戰吧！";
 
  busy=false;
+
  buttonsDisabled(false);
+
 }
 
-// 手動轉動
+
+/* =====================================
+   12. 手動轉動
+===================================== */
+
 async function turn(move){
 
  if(busy)return;
 
  busy=true;
+
  buttonsDisabled(true);
 
  startTimer();
@@ -644,6 +944,7 @@ async function turn(move){
  await animateMove(move);
 
  history.push(move);
+
  steps++;
 
  update();
@@ -652,10 +953,16 @@ async function turn(move){
   "已轉動 "+move;
 
  busy=false;
+
  buttonsDisabled(false);
+
 }
 
-// 反向轉動
+
+/* =====================================
+   13. 復原一步
+===================================== */
+
 function inverse(move){
 
  if(move.endsWith("2"))return move;
@@ -663,9 +970,9 @@ function inverse(move){
  return move.endsWith("'")
   ?move.slice(0,-1)
   :move+"'";
+
 }
 
-// 復原一步
 async function undo(){
 
  if(busy||!history.length)return;
@@ -673,26 +980,35 @@ async function undo(){
  const m=history.pop();
 
  busy=true;
+
  buttonsDisabled(true);
 
  await animateMove(inverse(m));
 
  steps=Math.max(0,steps-1);
+
  update();
 
  document.getElementById("msg").textContent=
   "已復原 "+m;
 
  busy=false;
+
  buttonsDisabled(false);
+
 }
 
-// 重新開始：回到本次打亂狀態
+
+/* =====================================
+   14. 重新開始
+===================================== */
+
 function reset(){
 
  if(busy)return;
 
  busy=true;
+
  buttonsDisabled(true);
 
  createPieces();
@@ -700,11 +1016,15 @@ function reset(){
  scramble.forEach(applyMove);
 
  history=[];
+
  steps=0;
+
  seconds=0;
 
  stopTimer();
+
  showTime();
+
  update();
 
  render();
@@ -713,10 +1033,16 @@ function reset(){
   "已恢復本次打亂狀態。";
 
  busy=false;
+
  buttonsDisabled(false);
+
 }
 
-// 完成計時
+
+/* =====================================
+   15. 完成計時
+===================================== */
+
 function finish(){
 
  if(busy)return;
@@ -724,11 +1050,18 @@ function finish(){
  stopTimer();
 
  document.getElementById("msg").textContent=
+
   "計時停止！步數："+steps+
-  "，時間："+document.getElementById("timer").textContent;
+  "，時間："+
+  document.getElementById("timer").textContent;
+
 }
 
-// 建立 18 個轉動按鈕
+
+/* =====================================
+   16. 建立 18 個轉動按鈕
+===================================== */
+
 const moveArea=document.getElementById("moves");
 
 [
@@ -743,22 +1076,38 @@ const moveArea=document.getElementById("moves");
  const b=document.createElement("button");
 
  b.textContent=m;
+
  b.onclick=()=>turn(m);
 
  moveArea.appendChild(b);
+
 });
 
-// 主要按鈕
+
+/* =====================================
+   17. 按鈕事件
+===================================== */
+
 document.getElementById("shuffle").onclick=shuffle;
+
 document.getElementById("reset").onclick=reset;
+
 document.getElementById("undo").onclick=undo;
+
 document.getElementById("finish").onclick=finish;
 
-// 初始畫面
+
+/* =====================================
+   18. 初始畫面
+===================================== */
+
 createPieces();
+
 render();
+
 shuffle();
 
 </script>
+
 </body>
 </html>
