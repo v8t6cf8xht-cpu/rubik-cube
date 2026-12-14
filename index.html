@@ -55,7 +55,7 @@ small{color:#aabbd0;line-height:1.8}
 
 .side{
  position:absolute;width:42px;height:42px;
- background:#111827;
+ background:transparent;
  border:1px solid #333;
  backface-visibility:hidden;
  display:flex;align-items:center;justify-content:center
@@ -299,6 +299,7 @@ const sideInfo=[
  ["bottom",[0,-1,0]]
 ];
 
+
 // 建立單一小方塊
 function addCubie(p,parent){
 
@@ -317,6 +318,9 @@ function addCubie(p,parent){
   const side=document.createElement("div");
   side.className="side "+name;
 
+  // 預設隱藏所有沒有貼紙的內側面
+  side.style.visibility="hidden";
+
   for(const [key,color] of Object.entries(p.stickers)){
 
    const n=vector(p.ori,normals[key]);
@@ -326,7 +330,12 @@ function addCubie(p,parent){
     const sticker=document.createElement("div");
     sticker.className="sticker";
     sticker.style.background=color;
+
     side.appendChild(sticker);
+
+    // 只有真正有顏色的外側面才顯示
+    side.style.visibility="visible";
+
     break;
    }
   }
@@ -336,6 +345,7 @@ function addCubie(p,parent){
 
  parent.appendChild(cubie);
 }
+
 
 // 顯示整顆魔術方塊
 function render(){
