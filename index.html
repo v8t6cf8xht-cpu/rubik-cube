@@ -1,0 +1,403 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D 魔術方塊挑戰</title>
+
+<script type="module">
+import "https://cdn.cubing.net/v0/js/cubing/twisty";
+import { randomScrambleForEvent } from
+"https://cdn.cubing.net/v0/js/cubing/scramble";
+
+window.cubeReady = true;
+window.makeScramble = async () => {
+  return (await randomScrambleForEvent("333")).toString();
+};
+window.dispatchEvent(new Event("cube-ready"));
+</script>
+
+<style>
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  padding:16px;
+  background:#101827;
+  color:white;
+  font-family:Arial,"Noto Sans TC",sans-serif;
+  text-align:center;
+}
+
+.container {
+  max-width:600px;
+  margin:auto;
+}
+
+h1 {
+  font-size:26px;
+  margin:12px 0 5px;
+}
+
+.sub {
+  color:#9caec5;
+  font-size:14px;
+  margin-bottom:15px;
+}
+
+.cube-area {
+  background:#1d2a3c;
+  border-radius:18px;
+  padding:10px;
+  margin:12px 0;
+}
+
+twisty-player {
+  display:block;
+  width:100%;
+  height:340px;
+  background:transparent;
+}
+
+.stats {
+  display:flex;
+  gap:10px;
+  margin:12px 0;
+}
+
+.stat {
+  flex:1;
+  background:#1d2a3c;
+  border-radius:12px;
+  padding:12px 5px;
+}
+
+.stat strong {
+  display:block;
+  font-size:24px;
+  color:#60d6ff;
+  margin-top:5px;
+}
+
+.scramble {
+  background:#1d2a3c;
+  border-radius:12px;
+  padding:14px;
+  text-align:left;
+  line-height:1.8;
+  margin:12px 0;
+  word-break:break-word;
+}
+
+.scramble-title {
+  color:#60d6ff;
+  font-weight:bold;
+}
+
+button {
+  border:0;
+  border-radius:10px;
+  padding:13px 10px;
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+
+button:disabled {
+  opacity:.45;
+}
+
+.main-buttons {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin:14px 0;
+}
+
+.shuffle {
+  background:#16a36b;
+  color:white;
+}
+
+.reset {
+  background:#e6a23c;
+  color:#171717;
+}
+
+.finish {
+  background:#4389ed;
+  color:white;
+}
+
+.undo {
+  background:#59677b;
+  color:white;
+}
+
+.move-title {
+  margin:20px 0 10px;
+  color:#60d6ff;
+  font-weight:bold;
+}
+
+.move-buttons {
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:7px;
+}
+
+.move-buttons button {
+  background:#33445c;
+  color:white;
+  padding:13px 2px;
+  font-size:16px;
+}
+
+.move-buttons button:active {
+  background:#1689c9;
+}
+
+.note {
+  color:#9caec5;
+  font-size:12px;
+  line-height:1.8;
+  margin:20px 0;
+}
+
+#message {
+  color:#ffcf70;
+  min-height:24px;
+  font-size:14px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>🧩 3D 魔術方塊挑戰</h1>
+<div class="sub">RUBIK'S CUBE · 3 × 3 × 3</div>
+
+<div class="cube-area">
+  <twisty-player
+    id="cube"
+    puzzle="3x3x3"
+    background="none"
+    control-panel="none"
+    hint-facelets="none"
+    style="width:100%;height:340px">
+  </twisty-player>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    步數
+    <strong id="steps">0</strong>
+  </div>
+  <div class="stat">
+    計時
+    <strong id="timer">00:00</strong>
+  </div>
+</div>
+
+<div class="scramble">
+  <div class="scramble-title">🎲 隨機打亂公式</div>
+  <div id="scrambleText">準備中...</div>
+</div>
+
+<div class="main-buttons">
+  <button class="shuffle" id="shuffleBtn">🎲 隨機打亂</button>
+  <button class="reset" id="resetBtn">↻ 重新開始</button>
+  <button class="undo" id="undoBtn">↶ 復原一步</button>
+  <button class="finish" id="finishBtn">✓ 完成計時</button>
+</div>
+
+<div id="message">載入魔術方塊中...</div>
+
+<div class="move-title">手動轉動魔術方塊</div>
+<div class="sub">選擇要轉動的面及方向</div>
+
+<div class="move-buttons" id="moveButtons">
+  <button data-move="U">U</button>
+  <button data-move="U'">U'</button>
+  <button data-move="D">D</button>
+  <button data-move="D'">D'</button>
+  <button data-move="U2">U2</button>
+  <button data-move="D2">D2</button>
+
+  <button data-move="R">R</button>
+  <button data-move="R'">R'</button>
+  <button data-move="L">L</button>
+  <button data-move="L'">L'</button>
+  <button data-move="R2">R2</button>
+  <button data-move="L2">L2</button>
+
+  <button data-move="F">F</button>
+  <button data-move="F'">F'</button>
+  <button data-move="B">B</button>
+  <button data-move="B'">B'</button>
+  <button data-move="F2">F2</button>
+  <button data-move="B2">B2</button>
+</div>
+
+<div class="note">
+  U：上面　D：下面<br>
+  R：右面　L：左面<br>
+  F：前面　B：後面<br>
+  '：逆時針　2：旋轉180度<br>
+  可以拖曳 3D 方塊，從不同角度觀看。
+</div>
+
+</div>
+
+<script>
+const cube = document.getElementById("cube");
+const stepsEl = document.getElementById("steps");
+const timerEl = document.getElementById("timer");
+const scrambleText = document.getElementById("scrambleText");
+const message = document.getElementById("message");
+
+let scramble = "";
+let moves = [];
+let steps = 0;
+let seconds = 0;
+let timer = null;
+let started = false;
+let ready = false;
+
+function updateCube() {
+  cube.alg = moves.join(" ");
+  steps = moves.length;
+  stepsEl.textContent = steps;
+}
+
+function startTimer() {
+  if (started) return;
+  started = true;
+
+  timer = setInterval(() => {
+    seconds++;
+    updateTimer();
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(timer);
+  timer = null;
+}
+
+function updateTimer() {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  timerEl.textContent =
+    String(m).padStart(2,"0") + ":" +
+    String(s).padStart(2,"0");
+}
+
+function resetTimer() {
+  stopTimer();
+  started = false;
+  seconds = 0;
+  updateTimer();
+}
+
+function setSetup(alg) {
+  cube.setAttribute("experimental-setup-alg", alg);
+  cube.alg = "";
+}
+
+function inverse(move) {
+  if (move.endsWith("2")) return move;
+  if (move.endsWith("'")) return move.slice(0,-1);
+  return move + "'";
+}
+
+function enableButtons(value) {
+  document.querySelectorAll("button").forEach(b => {
+    b.disabled = !value;
+  });
+}
+
+async function newScramble() {
+  if (!ready) return;
+
+  enableButtons(false);
+  message.textContent = "正在產生隨機打亂公式...";
+
+  try {
+    scramble = await window.makeScramble();
+    moves = [];
+    resetTimer();
+    setSetup(scramble);
+
+    scrambleText.textContent = scramble;
+    updateCube();
+
+    message.textContent = "打亂完成！開始挑戰吧！";
+  } catch (e) {
+    message.textContent = "載入失敗，請確認網路連線後重試。";
+  } finally {
+    enableButtons(true);
+  }
+}
+
+function restoreScramble() {
+  if (!ready) return;
+
+  moves = [];
+  resetTimer();
+  setSetup(scramble);
+  updateCube();
+  message.textContent = "已回到本次打亂的狀態。";
+}
+
+function turn(move) {
+  if (!ready) return;
+
+  startTimer();
+  moves.push(move);
+  updateCube();
+  message.textContent = "繼續還原，加油！";
+}
+
+document.getElementById("shuffleBtn")
+  .addEventListener("click", newScramble);
+
+document.getElementById("resetBtn")
+  .addEventListener("click", restoreScramble);
+
+document.getElementById("undoBtn")
+  .addEventListener("click", () => {
+    if (!moves.length) return;
+
+    moves.pop();
+    updateCube();
+    message.textContent = "已復原最後一步。";
+  });
+
+document.getElementById("finishBtn")
+  .addEventListener("click", () => {
+    stopTimer();
+    message.textContent = "計時已停止！本次步數：" + steps;
+  });
+
+document.getElementById("moveButtons")
+  .addEventListener("click", e => {
+    const btn = e.target.closest("button[data-move]");
+    if (btn) turn(btn.dataset.move);
+  });
+
+function init() {
+  if (!window.makeScramble) return;
+  ready = true;
+  newScramble();
+}
+
+window.addEventListener("cube-ready", init);
+
+if (window.cubeReady) init();
+</script>
+</body>
+</html>
